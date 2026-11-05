@@ -28,7 +28,7 @@ public class Fotovisual {
         System.out.println("2. Salir");
     }
  
-    // Dibuja una línea de signos "="
+    // línea de signos "="
     static void imprimirLinea() {
         for (int i = 0; i < 32; i++) {
             System.out.print("=");
