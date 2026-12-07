@@ -1,4 +1,3 @@
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -12,20 +11,21 @@ public class Fotovisual {
     static final int MAXIMO = 50;
     static final String ARCHIVO = "pedidos.txt";
     static Scanner teclado = new Scanner(System.in);
-    // La misma posición en todos los arreglos corresponde a un solo pedido.
-    static String[] clientes = new String[MAXIMO];
-    static String[] telefonos = new String[MAXIMO];
-    static String[] correos = new String[MAXIMO];
-    static String[] paquetes = new String[MAXIMO];
-    static String[] tamanos = new String[MAXIMO];
-    static String[] estilos = new String[MAXIMO];
-    static String[] filtros = new String[MAXIMO];
-    static String[] pagos = new String[MAXIMO];
-    static int[] cantidades = new int[MAXIMO];
-    static double[] preciosPaquete = new double[MAXIMO];
-    static double[] totales = new double[MAXIMO];
-    static int totalPedidos = 0; // cuántos pedidos hay registrados
-    // Menú
+    // cada arreglo guarda un dato de todos los pedidos
+    // la misma posición en todos los arreglos es un solo pedido
+    static String[] nombreCliente = new String[MAXIMO];
+    static String[] telefonoCliente = new String[MAXIMO];
+    static String[] correoCliente = new String[MAXIMO];
+    static String[] paqueteFoto = new String[MAXIMO];
+    static String[] tamanoFoto = new String[MAXIMO];
+    static String[] estiloFoto = new String[MAXIMO];
+    static String[] filtroFoto = new String[MAXIMO];
+    static String[] formaPago = new String[MAXIMO];
+    static int[] cantidadFotos = new int[MAXIMO];
+    static double[] subtotal = new double[MAXIMO];
+    static double[] total = new double[MAXIMO];
+    static int totalPedidos = 0; // cuántos pedidos hay
+    // menú
     static void mostrarMenuPrincipal() {
         System.out.println();
         imprimirLinea();
@@ -58,7 +58,8 @@ public class Fotovisual {
             default: System.out.println("Opción no válida");
         }
     }
-    // Entrada de datos y cadenas
+    // leer datos
+    // pide un número y lo repite si no es válido
     static int leerEntero(String mensaje, int minimo, int maximo) {
         while (true) {
             try {
@@ -67,20 +68,21 @@ public class Fotovisual {
                 if (numero >= minimo && numero <= maximo) {
                     return numero;
                 }
-                System.out.println("Dato inválido (de " + minimo + " a " + maximo + ").");
+                System.out.println("Escribe un número de " + minimo + " a " + maximo + ".");
             } catch (NumberFormatException error) {
-                System.out.println("Escribe solo números.");
+                System.out.println("Escribe un número.");
             }
         }
     }
-    // Pide un texto, le quita los espacios y lo repite mientras esté vacío.
+    // pide un texto y lo repite si está vacío
+    // la coma se cambia por espacio porque separa los datos en el archivo
     static String leerTexto(String mensaje) {
         String texto = "";
         while (texto.isEmpty()) {
             System.out.print(mensaje);
             texto = teclado.nextLine().replace(",", " ").trim();
             if (texto.isEmpty()) {
-                System.out.println("No puede estar vacío.");
+                System.out.println("No lo dejes vacío.");
             }
         }
         return texto;
@@ -88,7 +90,7 @@ public class Fotovisual {
     static String leerTelefono() {
         String telefono = leerTexto("Teléfono (10 dígitos): ");
         while (telefono.length() != 10) {
-            System.out.println("Teléfono inválido, debe tener 10 dígitos.");
+            System.out.println("El teléfono debe tener 10 dígitos.");
             telefono = leerTexto("Teléfono (10 dígitos): ");
         }
         return telefono;
@@ -96,7 +98,7 @@ public class Fotovisual {
     static double redondear(double monto) {
         return (int) (monto * 100 + 0.5) / 100.0;
     }
-    // Catálogos: cada función regresa el nombre o el precio de la opción elegida
+    // catálogos de opciones y precios
     static String nombreTamano(int opcion) {
         switch (opcion) {
             case 1: return "Pequeña";
@@ -153,17 +155,17 @@ public class Fotovisual {
             default: return "Transferencia";
         }
     }
-    // Módulo Cliente
+    // cliente
     static void registrarCliente(int pedido) {
         System.out.println();
         System.out.println("--- Cliente ---");
         String nombre = leerTexto("Nombre: ");
         String apellido = leerTexto("Apellido: ");
-        clientes[pedido] = nombre + " " + apellido;
-        telefonos[pedido] = leerTelefono();
-        correos[pedido] = leerTexto("Correo: ");
+        nombreCliente[pedido] = nombre + " " + apellido;
+        telefonoCliente[pedido] = leerTelefono();
+        correoCliente[pedido] = leerTexto("Correo: ");
     }
-    // Módulo Producto o servicio: regresa el precio de una pieza o del paquete
+    // producto o servicio
     static double registrarServicio(int pedido) {
         System.out.println();
         System.out.println("--- Productos y servicios ---");
@@ -175,51 +177,51 @@ public class Fotovisual {
         return registrarPaquete(pedido);
     }
     static double registrarIndividual(int pedido) {
-        paquetes[pedido] = "Individual";
+        paqueteFoto[pedido] = "Individual";
         System.out.println("Tamaño: 1. Pequeña ($50)  2. Mediana ($100)  3. Grande ($150)");
         int opcionTamano = leerEntero("Opción: ", 1, 3);
         System.out.println("Estilo: 1. Clásico  2. Moderno  3. Artístico");
         int opcionEstilo = leerEntero("Opción: ", 1, 3);
         System.out.println("Filtro: 1. A color ($0)  2. Blanco y negro ($10)  3. Sepia ($20)");
         int opcionFiltro = leerEntero("Opción: ", 1, 3);
-        tamanos[pedido] = nombreTamano(opcionTamano);
-        estilos[pedido] = nombreEstilo(opcionEstilo);
-        filtros[pedido] = nombreFiltro(opcionFiltro);
+        tamanoFoto[pedido] = nombreTamano(opcionTamano);
+        estiloFoto[pedido] = nombreEstilo(opcionEstilo);
+        filtroFoto[pedido] = nombreFiltro(opcionFiltro);
         return precioTamano(opcionTamano) + precioFiltro(opcionFiltro);
     }
     static double registrarPaquete(int pedido) {
         System.out.println("Paquete: 1. Básico ($500)  2. Familiar ($900)  3. Boda ($3500)");
         int opcionPaquete = leerEntero("Opción: ", 1, 3);
-        paquetes[pedido] = nombrePaquete(opcionPaquete);
-        tamanos[pedido] = "Incluido en el paquete";
-        estilos[pedido] = "Incluido en el paquete";
-        filtros[pedido] = "Incluido en el paquete";
+        paqueteFoto[pedido] = nombrePaquete(opcionPaquete);
+        tamanoFoto[pedido] = "Incluido en el paquete";
+        estiloFoto[pedido] = "Incluido en el paquete";
+        filtroFoto[pedido] = "Incluido en el paquete";
         return precioPaquete(opcionPaquete);
     }
-    // Módulo Proceso principal: pide cantidad y forma de pago, regresa el precio antes del descuento
+    // proceso principal
     static double ejecutarProcesoPrincipal(int pedido, double precioUnitario) {
         System.out.println();
         System.out.println("--- Proceso principal ---");
-        cantidades[pedido] = leerEntero("Cantidad (1 a 20): ", 1, 20);
+        cantidadFotos[pedido] = leerEntero("Cantidad (1 a 20): ", 1, 20);
         System.out.println("Forma de pago: 1. Efectivo  2. Tarjeta  3. Transferencia");
-        pagos[pedido] = nombrePago(leerEntero("Opción: ", 1, 3));
-        return precioUnitario * cantidades[pedido];
+        formaPago[pedido] = nombrePago(leerEntero("Opción: ", 1, 3));
+        return precioUnitario * cantidadFotos[pedido];
     }
-    // Junta los módulos y guarda el pedido nuevo en la primera posición libre
+    // junta todo y guarda el pedido nuevo
     static void nuevoPedido() {
         if (totalPedidos >= MAXIMO) {
-            System.out.println("Ya no hay espacio para más pedidos.");
+            System.out.println("Ya no caben más pedidos.");
             return;
         }
         int pedido = totalPedidos;
         registrarCliente(pedido);
         double precioUnitario = registrarServicio(pedido);
-        preciosPaquete[pedido] = ejecutarProcesoPrincipal(pedido, precioUnitario);
-        totales[pedido] = redondear(calcularTotal(preciosPaquete[pedido]));
+        subtotal[pedido] = ejecutarProcesoPrincipal(pedido, precioUnitario);
+        total[pedido] = redondear(calcularTotal(subtotal[pedido]));
         totalPedidos++;
         generarReporte(pedido);
     }
-    // Módulo Cálculos
+    // cálculos
     static int obtenerPorcentajeDescuento(double precio) {
         if (precio >= 1000) {
             return 15;
@@ -232,16 +234,13 @@ public class Fotovisual {
     static double calcularDescuento(double precio) {
         return precio * obtenerPorcentajeDescuento(precio) / 100;
     }
-    static double calcularSubtotal(double precio) {
-        return precio - calcularDescuento(precio);
-    }
     static double calcularIva(double precio) {
-        return calcularSubtotal(precio) * IVA;
+        return (precio - calcularDescuento(precio)) * IVA;
     }
     static double calcularTotal(double precio) {
-        return calcularSubtotal(precio) + calcularIva(precio);
+        return precio - calcularDescuento(precio) + calcularIva(precio);
     }
-    // Módulo Reporte
+    // reporte
     static void generarReporte(int pedido) {
         System.out.println();
         imprimirLinea();
@@ -254,33 +253,32 @@ public class Fotovisual {
         imprimirLinea();
     }
     static void imprimirDatosPedido(int pedido) {
-        System.out.println("Cliente: " + clientes[pedido]);
-        System.out.println("Teléfono: " + telefonos[pedido]);
-        System.out.println("Correo: " + correos[pedido]);
-        System.out.println("Paquete: " + paquetes[pedido]);
+        System.out.println("Cliente: " + nombreCliente[pedido]);
+        System.out.println("Teléfono: " + telefonoCliente[pedido]);
+        System.out.println("Correo: " + correoCliente[pedido]);
+        System.out.println("Paquete: " + paqueteFoto[pedido]);
         System.out.println("Incluye:");
-        System.out.println("  Tamaño de la fotografía: " + tamanos[pedido]);
-        System.out.println("  Estilo: " + estilos[pedido]);
-        System.out.println("  Filtro: " + filtros[pedido]);
-        System.out.println("  Cantidad: " + cantidades[pedido]);
-        System.out.println("Forma de pago: " + pagos[pedido]);
+        System.out.println("  Tamaño de la fotografía: " + tamanoFoto[pedido]);
+        System.out.println("  Estilo: " + estiloFoto[pedido]);
+        System.out.println("  Filtro: " + filtroFoto[pedido]);
+        System.out.println("  Cantidad: " + cantidadFotos[pedido]);
+        System.out.println("Forma de pago: " + formaPago[pedido]);
     }
     static void imprimirMontos(int pedido) {
-        double precio = preciosPaquete[pedido];
-        System.out.println("Precio paquete: $" + redondear(precio));
+        double precio = subtotal[pedido];
+        System.out.println("Subtotal: $" + redondear(precio));
         if (calcularDescuento(precio) > 0) {
             System.out.println("Descuento " + obtenerPorcentajeDescuento(precio)
                     + "%: $" + redondear(calcularDescuento(precio)));
         }
-        System.out.println("Subtotal: $" + redondear(calcularSubtotal(precio)));
         System.out.println("IVA: $" + redondear(calcularIva(precio)));
         System.out.println("TOTAL: $" + redondear(calcularTotal(precio)));
     }
-    // Consulta de los pedidos registrados
+    // consultar pedidos
     static double calcularVentas() {
         double suma = 0;
         for (int contador = 0; contador < totalPedidos; contador++) {
-            suma = suma + totales[contador];
+            suma = suma + total[contador];
         }
         return suma;
     }
@@ -292,17 +290,17 @@ public class Fotovisual {
         System.out.println();
         System.out.println("--- Pedidos registrados ---");
         for (int contador = 0; contador < totalPedidos; contador++) {
-            System.out.println((contador + 1) + ". " + clientes[contador] + " | " + paquetes[contador]
-                    + " x" + cantidades[contador] + " | Total: $" + totales[contador]);
+            System.out.println((contador + 1) + ". " + nombreCliente[contador] + " | " + paqueteFoto[contador]
+                    + " x" + cantidadFotos[contador] + " | Total: $" + total[contador]);
         }
         String palabra = (totalPedidos == 1) ? "pedido" : "pedidos";
         System.out.println(totalPedidos + " " + palabra + " | Ventas totales: $"
                 + redondear(calcularVentas()));
     }
-    // Búsqueda secuencial: regresa la posición del cliente, o -1 si no está
+    // búsqueda: regresa la posición o -1 si no está
     static int buscarPedido(String nombre) {
         for (int contador = 0; contador < totalPedidos; contador++) {
-            if (clientes[contador].equalsIgnoreCase(nombre)) {
+            if (nombreCliente[contador].equalsIgnoreCase(nombre)) {
                 return contador;
             }
         }
@@ -316,50 +314,51 @@ public class Fotovisual {
         String nombre = leerTexto("Nombre completo del cliente a buscar: ");
         int posicion = buscarPedido(nombre);
         if (posicion == -1) {
-            System.out.println("No se encontró ningún pedido de ese cliente.");
+            System.out.println("No existe un pedido de ese cliente.");
         } else {
             generarReporte(posicion);
         }
     }
-    // Al cambiar de lugar un pedido se cambian todos sus datos, en todos los arreglos.
+    // ordenamiento burbuja por total
+    // al cambiar un pedido se cambian todos sus datos
     static void intercambiarDatosCliente(int primero, int segundo) {
-        String auxiliar = clientes[primero];
-        clientes[primero] = clientes[segundo];
-        clientes[segundo] = auxiliar;
-        auxiliar = telefonos[primero];
-        telefonos[primero] = telefonos[segundo];
-        telefonos[segundo] = auxiliar;
-        auxiliar = correos[primero];
-        correos[primero] = correos[segundo];
-        correos[segundo] = auxiliar;
+        String auxiliar = nombreCliente[primero];
+        nombreCliente[primero] = nombreCliente[segundo];
+        nombreCliente[segundo] = auxiliar;
+        auxiliar = telefonoCliente[primero];
+        telefonoCliente[primero] = telefonoCliente[segundo];
+        telefonoCliente[segundo] = auxiliar;
+        auxiliar = correoCliente[primero];
+        correoCliente[primero] = correoCliente[segundo];
+        correoCliente[segundo] = auxiliar;
     }
     static void intercambiarDatosServicio(int primero, int segundo) {
-        String auxiliar = paquetes[primero];
-        paquetes[primero] = paquetes[segundo];
-        paquetes[segundo] = auxiliar;
-        auxiliar = tamanos[primero];
-        tamanos[primero] = tamanos[segundo];
-        tamanos[segundo] = auxiliar;
-        auxiliar = estilos[primero];
-        estilos[primero] = estilos[segundo];
-        estilos[segundo] = auxiliar;
-        auxiliar = filtros[primero];
-        filtros[primero] = filtros[segundo];
-        filtros[segundo] = auxiliar;
+        String auxiliar = paqueteFoto[primero];
+        paqueteFoto[primero] = paqueteFoto[segundo];
+        paqueteFoto[segundo] = auxiliar;
+        auxiliar = tamanoFoto[primero];
+        tamanoFoto[primero] = tamanoFoto[segundo];
+        tamanoFoto[segundo] = auxiliar;
+        auxiliar = estiloFoto[primero];
+        estiloFoto[primero] = estiloFoto[segundo];
+        estiloFoto[segundo] = auxiliar;
+        auxiliar = filtroFoto[primero];
+        filtroFoto[primero] = filtroFoto[segundo];
+        filtroFoto[segundo] = auxiliar;
     }
     static void intercambiarDatosPago(int primero, int segundo) {
-        String auxiliarPago = pagos[primero];
-        pagos[primero] = pagos[segundo];
-        pagos[segundo] = auxiliarPago;
-        int auxiliarCantidad = cantidades[primero];
-        cantidades[primero] = cantidades[segundo];
-        cantidades[segundo] = auxiliarCantidad;
-        double auxiliarPrecio = preciosPaquete[primero];
-        preciosPaquete[primero] = preciosPaquete[segundo];
-        preciosPaquete[segundo] = auxiliarPrecio;
-        double auxiliarTotal = totales[primero];
-        totales[primero] = totales[segundo];
-        totales[segundo] = auxiliarTotal;
+        String auxiliarPago = formaPago[primero];
+        formaPago[primero] = formaPago[segundo];
+        formaPago[segundo] = auxiliarPago;
+        int auxiliarCantidad = cantidadFotos[primero];
+        cantidadFotos[primero] = cantidadFotos[segundo];
+        cantidadFotos[segundo] = auxiliarCantidad;
+        double auxiliarSubtotal = subtotal[primero];
+        subtotal[primero] = subtotal[segundo];
+        subtotal[segundo] = auxiliarSubtotal;
+        double auxiliarTotal = total[primero];
+        total[primero] = total[segundo];
+        total[segundo] = auxiliarTotal;
     }
     static void intercambiarPedidos(int primero, int segundo) {
         intercambiarDatosCliente(primero, segundo);
@@ -369,7 +368,7 @@ public class Fotovisual {
     static void ordenarPorTotal() {
         for (int vuelta = 0; vuelta < totalPedidos - 1; vuelta++) {
             for (int posicion = 0; posicion < totalPedidos - 1 - vuelta; posicion++) {
-                if (totales[posicion] > totales[posicion + 1]) {
+                if (total[posicion] > total[posicion + 1]) {
                     intercambiarPedidos(posicion, posicion + 1);
                 }
             }
@@ -384,32 +383,32 @@ public class Fotovisual {
         System.out.println("Pedidos ordenados por total (de menor a mayor):");
         mostrarPedidos();
     }
-    // Archivo: un pedido por línea, con los datos separados por coma
+    // archivo: un pedido por línea, separado por comas
     static void guardarPedidos(String archivo) throws IOException {
         PrintWriter escritor = new PrintWriter(new FileWriter(archivo));
         for (int contador = 0; contador < totalPedidos; contador++) {
-            escritor.println(clientes[contador] + "," + telefonos[contador] + "," + correos[contador] + ","
-                    + paquetes[contador] + "," + tamanos[contador] + "," + estilos[contador] + ","
-                    + filtros[contador] + "," + pagos[contador] + "," + cantidades[contador] + ","
-                    + preciosPaquete[contador] + "," + totales[contador]);
+            escritor.println(nombreCliente[contador] + "," + telefonoCliente[contador] + "," + correoCliente[contador] + ","
+                    + paqueteFoto[contador] + "," + tamanoFoto[contador] + "," + estiloFoto[contador] + ","
+                    + filtroFoto[contador] + "," + formaPago[contador] + "," + cantidadFotos[contador] + ","
+                    + subtotal[contador] + "," + total[contador]);
         }
         escritor.close();
     }
-    // Pasa los 11 datos de una línea del archivo al pedido indicado
+    // pasa los datos de una línea al pedido
     static void asignarPedido(int pedido, String[] datos) {
-        clientes[pedido] = datos[0].trim();
-        telefonos[pedido] = datos[1].trim();
-        correos[pedido] = datos[2].trim();
-        paquetes[pedido] = datos[3].trim();
-        tamanos[pedido] = datos[4].trim();
-        estilos[pedido] = datos[5].trim();
-        filtros[pedido] = datos[6].trim();
-        pagos[pedido] = datos[7].trim();
-        cantidades[pedido] = Integer.parseInt(datos[8].trim());
-        preciosPaquete[pedido] = Double.parseDouble(datos[9].trim());
-        totales[pedido] = Double.parseDouble(datos[10].trim());
+        nombreCliente[pedido] = datos[0].trim();
+        telefonoCliente[pedido] = datos[1].trim();
+        correoCliente[pedido] = datos[2].trim();
+        paqueteFoto[pedido] = datos[3].trim();
+        tamanoFoto[pedido] = datos[4].trim();
+        estiloFoto[pedido] = datos[5].trim();
+        filtroFoto[pedido] = datos[6].trim();
+        formaPago[pedido] = datos[7].trim();
+        cantidadFotos[pedido] = Integer.parseInt(datos[8].trim());
+        subtotal[pedido] = Double.parseDouble(datos[9].trim());
+        total[pedido] = Double.parseDouble(datos[10].trim());
     }
-    // Regresa cuántos pedidos leyó del archivo
+    // regresa cuántos pedidos leyó
     static int leerPedidos(String archivo) throws IOException {
         BufferedReader lector = new BufferedReader(new FileReader(archivo));
         int cantidadLeida = 0;
@@ -435,20 +434,20 @@ public class Fotovisual {
     }
     static void opcionLeer() {
         if (!new File(ARCHIVO).exists()) {
-            System.out.println("Todavía no hay archivo guardado.");
+            System.out.println("No hay archivo guardado.");
             return;
         }
         try {
             totalPedidos = leerPedidos(ARCHIVO);
-            System.out.println(totalPedidos + " pedido(s) recuperado(s) del archivo.");
+            System.out.println(totalPedidos + " pedidos leídos del archivo.");
             mostrarPedidos();
         } catch (IOException error) {
             System.out.println("No se pudo leer el archivo.");
         } catch (NumberFormatException error) {
-            System.out.println("El archivo tiene datos dañados.");
+            System.out.println("El archivo tiene errores.");
         }
     }
-    // El main solo muestra el menú y reparte el trabajo
+    // main
     public static void main(String[] args) {
         int opcion;
         do {
