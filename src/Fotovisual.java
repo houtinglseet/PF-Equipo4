@@ -87,13 +87,53 @@ public class Fotovisual {
         }
         return texto;
     }
+    static boolean esDigito(char letra) {
+        return letra >= '0' && letra <= '9';
+    }
+    static boolean sinNumeros(String texto) {
+        for (int contador = 0; contador < texto.length(); contador++) {
+            if (esDigito(texto.charAt(contador))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    static boolean soloDigitos(String texto) {
+        for (int contador = 0; contador < texto.length(); contador++) {
+            if (!esDigito(texto.charAt(contador))) {
+                return false;
+            }
+        }
+        return true;
+    }
+    static String leerNombre(String mensaje) {
+        String nombre = leerTexto(mensaje);
+        while (!sinNumeros(nombre)) {
+            System.out.println("El nombre no puede llevar números.");
+            nombre = leerTexto(mensaje);
+        }
+        return nombre;
+    }
     static String leerTelefono() {
         String telefono = leerTexto("Teléfono (10 dígitos): ");
-        while (telefono.length() != 10) {
+        while (telefono.length() != 10 || !soloDigitos(telefono)) {
             System.out.println("El teléfono debe tener 10 dígitos.");
             telefono = leerTexto("Teléfono (10 dígitos): ");
         }
         return telefono;
+    }
+    static boolean correoValido(String correo) {
+        int arroba = correo.indexOf("@");
+        int punto = correo.indexOf(".", arroba);
+        return arroba > 0 && punto > arroba + 1 && punto < correo.length() - 1 && !correo.contains(" ");
+    }
+    static String leerCorreo() {
+        String correo = leerTexto("Correo: ");
+        while (!correoValido(correo)) {
+            System.out.println("Escribe un correo válido, por ejemplo nombre@correo.com");
+            correo = leerTexto("Correo: ");
+        }
+        return correo;
     }
     static double redondear(double monto) {
         return (int) (monto * 100 + 0.5) / 100.0;
@@ -159,11 +199,11 @@ public class Fotovisual {
     static void registrarCliente(int pedido) {
         System.out.println();
         System.out.println("--- Cliente ---");
-        String nombre = leerTexto("Nombre: ");
-        String apellido = leerTexto("Apellido: ");
+        String nombre = leerNombre("Nombre: ");
+        String apellido = leerNombre("Apellido: ");
         nombreCliente[pedido] = nombre + " " + apellido;
         telefonoCliente[pedido] = leerTelefono();
-        correoCliente[pedido] = leerTexto("Correo: ");
+        correoCliente[pedido] = leerCorreo();
     }
     // producto o servicio
     static double registrarServicio(int pedido) {
